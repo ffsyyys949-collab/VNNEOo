@@ -29,3 +29,16 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Package build distribution
+        run: |
+          cd dist
+          zip -r ../VNNEO_APP.zip .
+          cd ..
+
+      - name: Upload App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VNNEO_APP
+          path: VNNEO_APP.zip
+          retention-days: 30
