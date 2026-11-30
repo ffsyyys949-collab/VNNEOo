@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "VN NEO",
+  "short_name": "VN NEO",
+  "description": "Asisten AI percakapan cepat dengan generator foto gratis dan suara natural.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#18181b",
+  "theme_color": "#212121",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/aistudio/file_000000002b94821183ba8c45f2166d46_52b8d5a7.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

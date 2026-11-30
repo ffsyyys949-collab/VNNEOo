@@ -1,0 +1,262 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCustomInstructions(ci) {
+      return ci is map
+        && ci.keys().hasAll(['enabled', 'aboutUser', 'responseStyle'])
+        && ci.keys().hasOnly(['enabled', 'aboutUser', 'responseStyle'])
+        && ci.enabled is bool
+        && ci.aboutUser is string && ci.aboutUser.size() <= 1500
+        && ci.responseStyle is string && ci.responseStyle.size() <= 1500;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'photoURL', 'theme', 'language',
+          'layoutWidth', 'showSuggestions', 'showAdditionalModels',
+          'notifyResponses', 'notifyTasks', 'persona', 'matureChatMode',
+          'memoryEnabled', 'memories', 'voicePreset', 'autoPlayVoice',
+          'improveModel', 'customInstructions', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'theme', 'language',
+          'layoutWidth', 'showSuggestions', 'showAdditionalModels',
+          'notifyResponses', 'notifyTasks', 'persona', 'matureChatMode',
+          'memoryEnabled', 'memories', 'voicePreset', 'autoPlayVoice',
+          'improveModel', 'customInstructions', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 320
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 1024
+        && data.theme in ['system', 'light', 'dark']
+        && data.language in ['id', 'en']
+        && data.layoutWidth in ['standard', 'full']
+        && data.showSuggestions is bool
+        && data.showAdditionalModels is bool
+        && data.notifyResponses in ['push', 'none']
+        && data.notifyTasks in ['push', 'none']
+        && data.persona in ['jakarta_fun', 'coding_pro', 'professional', 'creative', 'custom']
+        && data.matureChatMode is bool
+        && data.memoryEnabled is bool
+        && data.memories is list && data.memories.size() <= 50
+        && (data.memories.size() == 0 || (data.memories[0] is string && data.memories[0].size() <= 300))
+        && data.voicePreset in ['rara_jkt', 'nadia_chill', 'bintang_bright']
+        && data.autoPlayVoice is bool
+        && data.improveModel is bool
+        && isValidCustomInstructions(data.customInstructions)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'pinned', 'modelMode', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'pinned', 'modelMode', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.pinned is bool
+        && data.modelMode in ['auto', 'reasoning', 'fast']
+        && data.sortOrder is int && data.sortOrder > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, userId, convId) {
+      return data.keys().hasAll([
+          'ownerId', 'conversationId', 'role', 'content', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'conversationId', 'role', 'content', 'thought',
+          'attachments', 'generatedImage', 'files', 'sources', 'feedback', 'isError',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.conversationId is string && data.conversationId == convId && isValidId(data.conversationId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() <= 60000
+        && (!('thought' in data) || (data.thought is string && data.thought.size() <= 30000))
+        && (!('attachments' in data) || (
+          data.attachments is list && data.attachments.size() <= 6
+          && (data.attachments.size() == 0 || (
+            data.attachments[0] is map
+            && data.attachments[0].keys().hasAll(['id', 'name', 'mimeType', 'kind', 'data', 'size'])
+            && data.attachments[0].keys().hasOnly(['id', 'name', 'mimeType', 'kind', 'data', 'size'])
+            && data.attachments[0].id is string && data.attachments[0].id.size() <= 128
+            && data.attachments[0].name is string && data.attachments[0].name.size() <= 200
+            && data.attachments[0].mimeType is string && data.attachments[0].mimeType.size() <= 100
+            && data.attachments[0].kind in ['image', 'text']
+            && data.attachments[0].data is string && data.attachments[0].data.size() <= 450000
+            && data.attachments[0].size is int && data.attachments[0].size >= 0
+          ))
+        ))
+        && (!('generatedImage' in data) || (
+          data.generatedImage is map
+          && data.generatedImage.keys().hasAll(['url', 'prompt', 'aspectRatio'])
+          && data.generatedImage.keys().hasOnly(['url', 'prompt', 'aspectRatio'])
+          && data.generatedImage.url is string && data.generatedImage.url.size() <= 600000
+          && data.generatedImage.prompt is string && data.generatedImage.prompt.size() <= 2000
+          && data.generatedImage.aspectRatio is string && data.generatedImage.aspectRatio.size() <= 20
+        ))
+        && (!('files' in data) || (
+          data.files is list && data.files.size() <= 15
+          && (data.files.size() == 0 || (
+            data.files[0] is map
+            && data.files[0].keys().hasAll(['id', 'filename', 'language', 'mimeType', 'content', 'size'])
+            && data.files[0].keys().hasOnly(['id', 'filename', 'language', 'mimeType', 'content', 'size'])
+            && data.files[0].id is string && data.files[0].id.size() <= 200
+            && data.files[0].filename is string && data.files[0].filename.size() >= 1 && data.files[0].filename.size() <= 200
+            && data.files[0].language is string && data.files[0].language.size() <= 50
+            && data.files[0].mimeType is string && data.files[0].mimeType.size() <= 100
+            && data.files[0].content is string && data.files[0].content.size() <= 60000
+            && data.files[0].size is int && data.files[0].size >= 0
+          ))
+        ))
+        && (!('sources' in data) || (
+          data.sources is list && data.sources.size() <= 20
+          && (data.sources.size() == 0 || (
+            data.sources[0] is map
+            && data.sources[0].keys().hasAll(['title', 'uri'])
+            && data.sources[0].keys().hasOnly(['title', 'uri'])
+            && data.sources[0].title is string && data.sources[0].title.size() <= 300
+            && data.sources[0].uri is string && data.sources[0].uri.size() <= 1024
+          ))
+        ))
+        && (!('feedback' in data) || data.feedback in ['up', 'down', 'none'])
+        && (!('isError' in data) || data.isError is bool)
+        && data.sortOrder is int && data.sortOrder > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && resource != null
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /users/{userId}/conversations/{convId} {
+        allow get: if isValidId(userId) && isValidId(convId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(convId)
+          && isOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(convId)
+          && isOwner(userId)
+          && resource != null
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(convId) && isOwner(userId);
+
+        match /messages/{msgId} {
+          allow get: if isValidId(userId) && isValidId(convId) && isValidId(msgId) && isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isValidId(userId)
+            && isValidId(convId)
+            && isValidId(msgId)
+            && isOwner(userId)
+            && isValidMessage(incoming(), userId, convId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time;
+          allow update: if isValidId(userId)
+            && isValidId(convId)
+            && isValidId(msgId)
+            && isOwner(userId)
+            && resource != null
+            && incoming().ownerId == existing().ownerId
+            && incoming().conversationId == existing().conversationId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time;
+          allow delete: if isValidId(userId) && isValidId(convId) && isValidId(msgId) && isOwner(userId);
+        }
+      }
+
+      // Also support nested collection paths matching /users/{userId}/conversations/{convId}
+      match /conversations/{convId} {
+        allow get: if isValidId(userId) && isValidId(convId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(userId)
+          && isValidId(convId)
+          && isOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(convId)
+          && isOwner(userId)
+          && resource != null
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(convId) && isOwner(userId);
+
+        match /messages/{msgId} {
+          allow get: if isValidId(userId) && isValidId(convId) && isValidId(msgId) && isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isValidId(userId)
+            && isValidId(convId)
+            && isValidId(msgId)
+            && isOwner(userId)
+            && isValidMessage(incoming(), userId, convId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time;
+          allow update: if isValidId(userId)
+            && isValidId(convId)
+            && isValidId(msgId)
+            && isOwner(userId)
+            && resource != null
+            && incoming().ownerId == existing().ownerId
+            && incoming().conversationId == existing().conversationId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time;
+          allow delete: if isValidId(userId) && isValidId(convId) && isValidId(msgId) && isOwner(userId);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Remix Remix VN NEO",
+  "description": "VN NEO — Asisten AI serba cepat dengan obrolan santai, pembuatan foto gratis, pencarian web, dan suara natural.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

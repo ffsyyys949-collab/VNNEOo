@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("vnneo_theme") || "system";
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark =
+            saved === "dark" || (saved === "system" && prefersDark);
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.style.backgroundColor = isDark
+            ? "#0b0b0d"
+            : "#fafafa";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#0b0b0d" : "#fafafa");
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="/assets/aistudio/file_000000002b94821183ba8c45f2166d46_52b8d5a7.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/file_000000002b94821183ba8c45f2166d46_52b8d5a7.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>VN NEO</title>
+    <meta
+      name="description"
+      content="VN NEO — Asisten AI serba cepat dengan obrolan santai, pembuatan foto gratis, pencarian web, dan suara natural."
+    />
+    <meta property="og:title" content="VN NEO" />
+    <meta
+      property="og:description"
+      content="VN NEO — Asisten AI serba cepat dengan obrolan santai, pembuatan foto gratis, pencarian web, dan suara natural."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#fafafa] text-[#09090b] dark:bg-[#0b0b0d] dark:text-[#f4f4f5] antialiased selection:bg-[#d4d4d8] dark:selection:bg-[#3f3f46]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

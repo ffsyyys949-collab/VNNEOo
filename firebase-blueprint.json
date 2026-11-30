@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and persisted VN NEO settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["system", "light", "dark"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["id", "en"]
+        },
+        "layoutWidth": {
+          "type": "string",
+          "enum": ["standard", "full"]
+        },
+        "showSuggestions": {
+          "type": "boolean"
+        },
+        "showAdditionalModels": {
+          "type": "boolean"
+        },
+        "notifyResponses": {
+          "type": "string",
+          "enum": ["push", "none"]
+        },
+        "notifyTasks": {
+          "type": "string",
+          "enum": ["push", "none"]
+        },
+        "persona": {
+          "type": "string",
+          "enum": ["jakarta_fun", "coding_pro", "professional", "creative", "custom"]
+        },
+        "matureChatMode": {
+          "type": "boolean"
+        },
+        "memoryEnabled": {
+          "type": "boolean"
+        },
+        "memories": {
+          "type": "array",
+          "description": "Up to 50 concise memory notes, max 300 chars each."
+        },
+        "voicePreset": {
+          "type": "string",
+          "enum": ["rara_jkt", "nadia_chill", "bintang_bright"]
+        },
+        "autoPlayVoice": {
+          "type": "boolean"
+        },
+        "improveModel": {
+          "type": "boolean"
+        },
+        "customInstructions": {
+          "type": "object",
+          "description": "Contains enabled (boolean), aboutUser (max 1500), responseStyle (max 1500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "theme",
+        "language",
+        "layoutWidth",
+        "showSuggestions",
+        "showAdditionalModels",
+        "notifyResponses",
+        "notifyTasks",
+        "persona",
+        "matureChatMode",
+        "memoryEnabled",
+        "memories",
+        "voicePreset",
+        "autoPlayVoice",
+        "improveModel",
+        "customInstructions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Metadata for a user's chat conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "modelMode": {
+          "type": "string",
+          "enum": ["auto", "reasoning", "fast"]
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "pinned",
+        "modelMode",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message belonging to a user conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "thought": {
+          "type": "string",
+          "maxLength": 30000
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Up to 6 sanitized attachments metadata/content."
+        },
+        "generatedImage": {
+          "type": "object",
+          "description": "Generated image URL/data, prompt, and aspectRatio."
+        },
+        "files": {
+          "type": "array",
+          "description": "Up to 15 generated downloadable code/script/project files."
+        },
+        "sources": {
+          "type": "array",
+          "description": "Up to 20 web grounding sources."
+        },
+        "feedback": {
+          "type": "string",
+          "enum": ["up", "down", "none"]
+        },
+        "isError": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "conversationId",
+        "role",
+        "content",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private account profile and persisted VN NEO settings for each authenticated user."
+    },
+    "/users/{userId}/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User-owned conversation threads."
+    },
+    "/users/{userId}/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a user-owned conversation."
+    }
+  }
+}

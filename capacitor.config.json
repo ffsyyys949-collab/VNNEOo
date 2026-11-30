@@ -1,0 +1,11 @@
+{
+  "appId": "com.vnneo.app",
+  "appName": "VN NEO",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
